@@ -15,7 +15,7 @@ const SITE = 'https://resume.oriz.in'
 const B = import.meta.env.BASE_URL
 const {
   title = 'oriz Resume — free ATS resume builder, no signup',
-  description = 'Free online ATS-friendly resume builder — fill a form, pick a template, live preview, and print to PDF. 100% in your browser, no upload, no signup.',
+  description = 'Free ATS-friendly resume builder — local editing, preview, JSON export and PDF printing without signup. Optional AI sends selected text to external services.',
 } = Astro.props
 const ogImage = new URL(`${B}screenshots/desktop.png`, SITE).href
 const jsonLd = [
@@ -68,6 +68,6 @@ const side = [
   <Header slot="header" name="Oriz Resume" homeHref={B} section="Resume" nav={nav} />
   <Sidebar slot="sidebar" items={side} label="Resume sections" />
   <slot />
-  <Footer slot="footer" name="Oriz Resume" blurb="Free ATS resume builder. Runs in your browser, no upload, no signup." sectionTitle="Resume" links={nav} credit="Your data stays on your device." />
+  <Footer slot="footer" name="Oriz Resume" blurb="Free ATS resume builder. Local editing and export, no signup." sectionTitle="Resume" links={nav} credit="Optional AI sends selected text to external services." />
   <script is:inline slot="body-end" src={`${B}registerSW.js`}></script>
 </BaseLayout>

@@ -1,6 +1,6 @@
 # oriz-resume
 
-> Free, ATS-clean resume builder that runs 100% in your browser. Fill a form, watch it typeset live, print straight to PDF. No upload, no signup, no server — drafts live only in your own localStorage.
+> Free ATS-clean resume builder with local editing, preview, JSON export, PDF printing and keyword matching. No signup. Autosave uses localStorage when available. Optional AI sends the selected bullet and, for Tailor, the job description to external AI services.
 
 Live app: https://resume.oriz.in
 

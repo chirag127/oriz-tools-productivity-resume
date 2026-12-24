@@ -21,7 +21,7 @@ export default defineConfig({
         id: '/',
         name: 'oriz Resume',
         short_name: 'Resume',
-        description: 'ATS-clean resume builder — form to templates, live preview, print to PDF, autosave. 100% client-side.',
+        description: 'ATS-clean resume builder — local editing, preview, PDF printing and autosave. Optional AI uses external services.',
         start_url: '/',
         scope: '/',
         display: 'standalone',

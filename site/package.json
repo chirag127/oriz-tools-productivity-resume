@@ -1,7 +1,7 @@
 {
   "name": "oriz-resume",
   "version": "0.1.0",
-  "license": "AGPL-3.0-or-later",
+  "license": "MIT",
   "description": "Astro source for resume.oriz.in — client-side ATS-clean resume builder: form → templates, live preview, print→PDF, localStorage autosave, JSON import/export",
   "type": "module",
   "private": true,

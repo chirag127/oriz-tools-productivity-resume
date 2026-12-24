@@ -6,7 +6,7 @@ import Builder from '../components/Builder.tsx'
 const features = [
   { h: 'Live typesetting', p: 'Every keystroke re-typesets the page. What you see is exactly what prints.' },
   { h: 'Job-match AI', p: 'Paste a job description for an instant keyword gap, plus optional AI bullet tailoring.' },
-  { h: 'Private by design', p: 'No backend, no account. Autosaved to your browser. It never leaves the device.' },
+  { h: 'Local editing, optional AI', p: 'Edit, export and match keywords locally, without an account. Only optional AI actions send the selected text to external AI services.' },
 ]
 ---
 
@@ -15,7 +15,7 @@ const features = [
     <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Free ATS resume builder</h1>
     <p class="text-lg text-muted-foreground">
       Fill the form, watch it typeset live, print straight to PDF. Four ATS-clean templates, localStorage autosave,
-      JSON import/export. 100% in your browser, no upload, no signup.
+      JSON import/export. Local editing without signup; optional AI requests use external services.
     </p>
   </div>
   <ul class="mt-6 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))]">

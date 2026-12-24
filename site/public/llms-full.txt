@@ -1,6 +1,6 @@
 # oriz-resume — resume.oriz.in
 
-Free ATS resume builder, set in type. A client-only tool that turns a form into a print-perfect resume. Everything runs in your browser; nothing is uploaded, no account is needed, and your draft is saved only to your own localStorage.
+Free ATS resume builder, set in type. Local editing and export turn a form into a printable resume without an account. Autosave uses localStorage when available. Optional AI sends selected text to external AI services.
 
 Live app: https://resume.oriz.in
 Source: https://github.com/chirag127/oriz-resume
@@ -10,13 +10,13 @@ License: MIT
 
 ## What it is
 
-The career press. Fill the form, watch it typeset live, print straight to PDF. Four ATS-clean templates, localStorage autosave, JSON import/export. 100% in your browser — no upload, no signup. Optional AI polishes your bullets when you want it.
+The career press. Fill the form, watch it typeset live, print straight to PDF. Four ATS-clean templates, localStorage autosave, JSON import/export and local keyword matching without signup. Optional external AI polishes your bullets when you request it.
 
-Headline stats: 0 uploads, 0 signup · 4 ATS templates · PDF print-perfect.
+Headline stats: no signup · 4 ATS templates · local PDF printing.
 
 ## Privacy
 
-100% client-side. No upload. No signup. No tracking of your data. Everything runs in the browser and is saved only to your own localStorage. Your resume never touches a server.
+Editing, preview, JSON export, PDF printing and keyword matching run locally without signup. Optional AI actions send the selected bullet and, for Tailor, the job description to external AI services. Avoid sensitive information in AI requests. If localStorage fails, your in-memory draft remains editable; use Export JSON before reloading or closing the tab.
 
 ## Features
 
@@ -41,7 +41,7 @@ Debounced save to localStorage; reload and your draft is there. No login, no clo
 Move a resume between machines; portable, human-readable. Export a JSON file, import it elsewhere to continue editing.
 
 ### Job-match check
-Paste a job description for an instant, offline keyword-gap score. Runs locally — the job text never leaves the browser. Surfaces keywords present in the posting but missing from your resume.
+Paste a job description for an instant, offline keyword-gap score. Keyword matching itself stays local; choosing Tailor sends the job description with the selected bullet to external AI services. Surfaces keywords present in the posting but missing from your resume.
 
 ### Optional AI
 Rewrite a bullet stronger, or tailor it to a pasted job description, via @chirag127/oz-ai (g4f, multi-provider failover, no key). AI is lazy-imported only when triggered, so it stays off the initial bundle. If AI is down, the core builder works unchanged.
@@ -64,7 +64,7 @@ The builder captures: basics (name, title, email, phone, location, website, Link
 
 **Do I need an account?** No. There is no signup and no login.
 
-**Is my data uploaded anywhere?** No. Everything runs client-side; the draft is stored in your browser's localStorage and never sent to a server.
+**Is my data uploaded anywhere?** Editing, export and keyword matching stay local. Optional AI requests send the selected bullet and, for Tailor, the job description to external AI services. Browser autosave is separate and may fail when storage is blocked or full; export a JSON copy before closing if a warning appears.
 
 **How do I export a PDF?** Use the print action and choose "Save as PDF" in your browser's print dialog. The print stylesheet is scoped for clean output.
 

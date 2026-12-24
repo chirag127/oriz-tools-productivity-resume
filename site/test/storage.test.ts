@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { coerceResume, serialize, parseResume, fileName } from '../src/lib/storage'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { coerceResume, serialize, parseResume, fileName, load, save, clear, STORAGE_KEY } from '../src/lib/storage'
 import { sampleResume, emptyResume } from '../src/lib/resume'
 
 describe('coerceResume', () => {
@@ -38,6 +38,73 @@ describe('serialize / parseResume round-trip', () => {
   })
   it('parseResume throws on invalid JSON', () => {
     expect(() => parseResume('{ not json')).toThrow()
+  })
+  it.each([null, [], {}, { unrelated: true }, { basics: null }, { basics: [] }].map((input) => ({ input })))(
+    'rejects unrelated parsed JSON: $input', ({ input }) => {
+      expect(() => parseResume(JSON.stringify(input))).toThrow(/resume/i)
+    },
+  )
+  it('accepts a real export with optional fields omitted', () => {
+    const r = parseResume(JSON.stringify({ basics: { name: 'Synthetic Person' }, experience: [{ role: 'Engineer' }] }))
+    expect(r.basics.name).toBe('Synthetic Person')
+    expect(r.basics.email).toBe('')
+    expect(r.experience[0].bullets).toEqual([])
+    expect(r.education).toEqual([])
+  })
+  it('accepts an intentionally blank export', () => {
+    expect(parseResume(serialize(emptyResume()))).toEqual(emptyResume())
+  })
+})
+
+describe('browser storage failures', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('does not silently treat unavailable storage as a successful save or clear', () => {
+    vi.stubGlobal('localStorage', undefined)
+    expect(() => save(sampleResume())).toThrow()
+    expect(() => clear()).toThrow()
+    expect(() => load()).toThrow()
+  })
+  it('preserves a corrupt stored draft for recovery instead of returning an empty draft', () => {
+    const setItem = vi.fn()
+    vi.stubGlobal('localStorage', { getItem: () => '{"unrelated":true}', setItem })
+    expect(() => load()).toThrow(/resume/i)
+    expect(setItem).not.toHaveBeenCalled()
+  })
+  it('surfaces a denied localStorage getter to the caller', () => {
+    const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, get() { throw new DOMException('Getter blocked', 'SecurityError') } })
+    try {
+      expect(() => load()).toThrow('Getter blocked')
+      expect(() => save(sampleResume())).toThrow('Getter blocked')
+      expect(() => clear()).toThrow('Getter blocked')
+    } finally {
+      if (previous) Object.defineProperty(globalThis, 'localStorage', previous)
+      else Reflect.deleteProperty(globalThis, 'localStorage')
+    }
+  })
+  it('surfaces read, write and removal failures to the caller', () => {
+    vi.stubGlobal('localStorage', {
+      getItem: () => { throw new DOMException('Blocked', 'SecurityError') },
+      setItem: () => { throw new DOMException('Full', 'QuotaExceededError') },
+      removeItem: () => { throw new DOMException('Blocked', 'SecurityError') },
+    })
+    expect(() => load()).toThrow('Blocked')
+    expect(() => save(sampleResume())).toThrow('Full')
+    expect(() => clear()).toThrow('Blocked')
+  })
+  it('loads and saves a valid resume without changing other keys', () => {
+    const entries = new Map([['unrelated', 'keep']])
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => entries.get(key) ?? null,
+      setItem: (key: string, value: string) => entries.set(key, value),
+      removeItem: (key: string) => entries.delete(key),
+    })
+    save(sampleResume())
+    expect(load()?.basics.name).toBe('Ada Lovelace')
+    clear()
+    expect(entries.has(STORAGE_KEY)).toBe(false)
+    expect(entries.get('unrelated')).toBe('keep')
   })
 })
 

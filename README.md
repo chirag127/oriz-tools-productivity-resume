@@ -1,8 +1,8 @@
 # oriz-resume
 
-> ATS-clean resume builder that runs entirely in your browser — form in, typeset PDF out.
+> ATS-clean resume builder with local editing and export — form in, typeset PDF out. Optional AI uses external services.
 
-[![License: AGPL-3.0-or-later](https://img.shields.io/badge/License-AGPL--3.0--or--later-yellow.svg)](./LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/chirag127/oriz-resume?style=social)](https://github.com/chirag127/oriz-resume/stargazers)
 [![last commit](https://img.shields.io/github/last-commit/chirag127/oriz-resume)](https://github.com/chirag127/oriz-resume/commits/main)
 [![Astro](https://img.shields.io/badge/built%20with-Astro-ff5d01?logo=astro&logoColor=white)](https://astro.build)
@@ -13,9 +13,9 @@
 - **Repo:** https://github.com/chirag127/oriz-resume
 - **llms.txt:** https://resume.oriz.in/llms.txt
 
-ATS-clean resume builder that runs entirely in your browser. Fill a form, watch it typeset live, print straight to PDF. Four templates, JSON import/export, localStorage autosave, optional AI bullet-polishing.
+ATS-clean resume builder with local editing, preview and export. Fill a form, watch it typeset live, print straight to PDF. Four templates, JSON import/export, localStorage autosave, optional external AI bullet-polishing.
 
-> **100% client-side. No upload. No signup. Free.** Everything runs in the browser and is saved only to your own `localStorage`. Your resume never touches a server.
+> **Local editing. No signup. Free.** Editing, preview, JSON export, PDF printing and keyword matching run locally. Optional AI actions send the selected bullet (and the job description for Tailor) to external AI services. Avoid sensitive information in AI requests. Autosave uses your browser's `localStorage`; if storage fails, keep editing in memory and use Export JSON before closing or reloading.
 
 **⭐ If this is useful, please [star the repo](https://github.com/chirag127/oriz-resume/stargazers) — it helps others find it.**
 
@@ -37,7 +37,7 @@ flowchart LR
 - **Live preview** — every keystroke re-typesets the printable A4 sheet.
 - **4 ATS-clean templates** — Ledger (editorial serif), Compact, Modern, Classic — plus 6 accent colors.
 - **Print → PDF** — browser print with a scoped print stylesheet; pixel-clean output.
-- **Autosave** — debounced save to `localStorage`; reload and your draft is there.
+- **Autosave** — debounced save to `localStorage`; the status confirms successful saves. Storage failures show an actionable warning and keep your in-memory draft available for JSON export.
 - **Import / export JSON** — move a resume between machines; portable, human-readable.
 - **Job-match check** — paste a job description for an instant, offline keyword-gap score.
 - **Optional AI** — rewrite a bullet stronger, or tailor it to a pasted job description, via [`@chirag127/oz-ai`](https://github.com/chirag127/design-system) (g4f, multi-provider failover, no key). If AI is down, the core builder works unchanged.
@@ -78,4 +78,4 @@ Stable.
 
 ## License
 
-AGPL-3.0-or-later © 2026 Chirag Singhal
+MIT © 2026 Chirag Singhal

@@ -91,9 +91,19 @@ export function serialize(r: ResumeData): string {
   return JSON.stringify(r, null, 2)
 }
 
-/** Parse JSON text → validated ResumeData. Throws on invalid JSON. */
+/** Parse a resume export, allowing omitted optional fields but not unrelated JSON. */
 export function parseResume(text: string): ResumeData {
-  return coerceResume(JSON.parse(text))
+  const input: unknown = JSON.parse(text)
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    throw new Error('Expected a resume JSON export.')
+  }
+  const value = input as Record<string, unknown>
+  const basics = value.basics
+  if (!basics || typeof basics !== 'object' || Array.isArray(basics) ||
+      !Object.keys(emptyResume().basics).some((key) => isStr((basics as Record<string, unknown>)[key]))) {
+    throw new Error('Expected a resume JSON export with basic details.')
+  }
+  return coerceResume(value)
 }
 
 /** Suggested download filename from the resume name. Pure. */
@@ -108,22 +118,17 @@ export function fileName(r: ResumeData, ext: string): string {
 // --- browser-only glue (guarded) ---
 
 export function load(): ResumeData | null {
-  if (typeof localStorage === 'undefined') return null
+  if (typeof localStorage === 'undefined') throw new Error('Browser storage is unavailable.')
   const raw = localStorage.getItem(STORAGE_KEY)
-  if (!raw) return null
-  try {
-    return coerceResume(JSON.parse(raw))
-  } catch {
-    return null
-  }
+  return raw === null ? null : parseResume(raw)
 }
 
 export function save(r: ResumeData): void {
-  if (typeof localStorage === 'undefined') return
+  if (typeof localStorage === 'undefined') throw new Error('Browser storage is unavailable.')
   localStorage.setItem(STORAGE_KEY, serialize(r))
 }
 
 export function clear(): void {
-  if (typeof localStorage === 'undefined') return
+  if (typeof localStorage === 'undefined') throw new Error('Browser storage is unavailable.')
   localStorage.removeItem(STORAGE_KEY)
 }

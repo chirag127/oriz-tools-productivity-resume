@@ -23,28 +23,58 @@ type AiState = { key: string; busy: boolean; error: string }
 
 export default function Builder() {
   const [data, setData] = useState<ResumeData>(emptyResume)
-  const [saved, setSaved] = useState(true)
+  const [saved, setSaved] = useState(false)
   const [hydrated, setHydrated] = useState(false)
+  const [storageError, setStorageError] = useState('')
+  const [storageBlocked, setStorageBlocked] = useState(false)
+  const [jd, setJd] = useState('')
+  const [jdError, setJdError] = useState('')
   const [ai, setAi] = useState<AiState>({ key: '', busy: false, error: '' })
   const fileInput = useRef<HTMLInputElement>(null)
 
-  // hydrate from localStorage once
+  // A failed read must not be followed by an autosave over the unread draft.
   useEffect(() => {
-    const stored = load()
-    if (stored) setData(stored)
+    try {
+      const stored = load()
+      if (stored) setData(stored)
+    } catch {
+      setStorageBlocked(true)
+      setStorageError('Could not read your saved draft. Autosave is paused to protect it. You can keep editing and use Export JSON before reloading or closing this tab.')
+    }
+    try {
+      setJd(sessionStorage.getItem('oriz-resume:jd') ?? '')
+    } catch {
+      setJdError('Could not restore the job description. Paste it again; it will remain available in this tab.')
+    }
     setHydrated(true)
   }, [])
 
   // debounced autosave
   useEffect(() => {
-    if (!hydrated) return
+    if (!hydrated || storageBlocked) return
     setSaved(false)
     const t = setTimeout(() => {
-      save(data)
-      setSaved(true)
+      try {
+        save(data)
+        setSaved(true)
+        setStorageError('')
+      } catch {
+        setSaved(false)
+        setStorageError('Could not save this draft in your browser. Your edits are still in this tab. Use Export JSON before reloading or closing it; check browser storage permissions or available space.')
+      }
     }, 500)
     return () => clearTimeout(t)
-  }, [data, hydrated])
+  }, [data, hydrated, storageBlocked])
+
+  const changeJd = (value: string) => {
+    setJd(value)
+    try {
+      sessionStorage.setItem('oriz-resume:jd', value)
+      setJdError('')
+    } catch {
+      setJdError('The job description is available for this tab but could not be saved for reload. Keep a copy before closing or reloading.')
+    }
+  }
 
   const patch = useCallback((fn: (d: ResumeData) => ResumeData) => setData((d) => fn(structuredClone(d))), [])
 
@@ -185,31 +215,32 @@ export default function Builder() {
   }
   const reset = () => {
     if (confirm('Clear everything? This wipes your saved draft.')) {
-      clear()
-      setData(emptyResume())
+      try {
+        clear()
+        setStorageBlocked(false)
+        setStorageError('')
+        setSaved(false)
+        setData(emptyResume())
+      } catch {
+        setSaved(false)
+        setStorageError('Could not clear the saved draft. Your current text is unchanged. Use Export JSON to keep a copy, then check browser storage permissions.')
+      }
     }
   }
 
   // ---- AI: rewrite / tailor a bullet (lazy import) ----
-  const jdFor = () => {
-    try {
-      return sessionStorage.getItem('oriz-resume:jd') ?? ''
-    } catch {
-      return ''
-    }
-  }
   const runBulletAi = async (
     key: string,
     current: string,
     kind: 'rewrite' | 'tailor',
     apply: (out: string) => void,
   ) => {
-    if (!current.trim()) return
+    if (!current.trim() || (kind === 'tailor' && !jd.trim())) return
     setAi({ key, busy: true, error: '' })
     try {
       const mod = await import('../lib/ai')
       const out =
-        kind === 'tailor' ? await mod.tailorBullet(current, jdFor()) : await mod.rewriteBullet(current)
+        kind === 'tailor' ? await mod.tailorBullet(current, jd) : await mod.rewriteBullet(current)
       if (out) apply(out)
       setAi({ key: '', busy: false, error: '' })
     } catch {
@@ -217,7 +248,7 @@ export default function Builder() {
     }
   }
 
-  const hasJd = () => jdFor().trim().length > 0
+  const hasJd = jd.trim().length > 0
 
   return (
     <div className="builder">
@@ -238,12 +269,16 @@ export default function Builder() {
         </Button>
         <span className="toolbar__spacer" />
         <Badge variant={saved ? 'secondary' : 'outline'} data-saved={saved}>
-          {saved ? 'Saved locally' : 'Saving…'}
+          {saved ? 'Saved locally' : storageError ? 'Not saved locally' : 'Saving…'}
         </Badge>
       </div>
 
       {/* FORM PANE */}
       <div className="form-pane">
+        {storageError && <p role="alert" className="text-sm text-destructive">{storageError}</p>}
+        <p className="text-sm text-muted-foreground">
+          Editing, JSON export, PDF printing and keyword matching stay in your browser. Optional AI actions send the selected bullet, and for Tailor the job description, to external AI services. Avoid including sensitive information in AI requests.
+        </p>
         <Section title="Details">
           <div className="grid-2">
             <Field label="Full name" value={data.basics.name} onChange={(v) => setBasic('name', v)} />
@@ -337,9 +372,9 @@ export default function Builder() {
                           <Button
                             variant="outline"
                             size="xs"
-                            disabled={ai.busy || !b.trim() || !hasJd()}
+                            disabled={ai.busy || !b.trim() || !hasJd}
                             onClick={() => runBulletAi(key + ':t', b, 'tailor', (out) => setBullet(e.id, i, out))}
-                            title={hasJd() ? 'Tailor to the pasted job description' : 'Paste a job description below first'}
+                            title={hasJd ? 'Tailor to the pasted job description' : 'Paste a job description below first'}
                           >
                             {ai.busy && ai.key === key + ':t' ? <span className="spinner" /> : 'Tailor'}
                           </Button>
@@ -497,7 +532,7 @@ export default function Builder() {
         </Section>
 
         {/* AI / job match */}
-        <AiPanel data={data} />
+        <AiPanel data={data} jd={jd} onJdChange={changeJd} storageError={jdError} />
       </div>
 
       {/* PREVIEW PANE */}

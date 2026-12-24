@@ -2,12 +2,15 @@ import { Badge } from '@chirag127/oriz-shell/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@chirag127/oriz-shell/ui/card'
 import { Label } from '@chirag127/oriz-shell/ui/label'
 import { Progress } from '@chirag127/oriz-shell/ui/progress'
-import { useState } from 'react'
 import { keywordGap, type ResumeData } from '../lib/resume'
 import { Textarea } from './ui/textarea'
 
-export default function AiPanel({ data }: { data: ResumeData }) {
-  const [jd, setJd] = useState('')
+export default function AiPanel({ data, jd, onJdChange, storageError }: {
+  data: ResumeData
+  jd: string
+  onJdChange: (value: string) => void
+  storageError: string
+}) {
   const gap = jd.trim() ? keywordGap(data, jd) : null
 
   return (
@@ -26,18 +29,13 @@ export default function AiPanel({ data }: { data: ResumeData }) {
             id="jd"
             className="min-h-24"
             value={jd}
-            onChange={(e) => {
-              setJd(e.target.value)
-              try {
-                sessionStorage.setItem('oriz-resume:jd', e.target.value)
-              } catch {
-                /* ignore */
-              }
-            }}
+            onChange={(e) => onJdChange(e.target.value)}
             placeholder="Paste the target job posting here…"
             rows={6}
           />
         </div>
+
+        {storageError && <p role="alert" className="text-sm text-destructive">{storageError}</p>}
 
         {gap && (
           <div className="flex flex-col gap-3">
