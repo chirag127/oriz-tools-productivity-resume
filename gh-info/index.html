@@ -1,55 +1,42 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="oriz-static">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>About oriz-resume — client-side ATS resume builder</title>
   <meta name="description" content="About oriz-resume: free local resume editing, print→PDF and JSON import/export without signup. Optional AI sends selected text to external services." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f172a'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle' fill='%23f8fafc' font-family='Georgia,serif'%3ER%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./oriz-design.css" />
+  <script>
+    const theme = matchMedia('(prefers-color-scheme: dark)');
+    const applyTheme = () => document.documentElement.classList.toggle('dark', theme.matches);
+    applyTheme();
+    theme.addEventListener('change', applyTheme);
+  </script>
   <style>
-    :root {
-      --ink: #1e293b; --muted: #64748b; --bg: #f8fafc; --card: #ffffff;
-      --accent: #4338ca; --line: #e2e8f0;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; background: var(--bg); color: var(--ink);
-      font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
-    .wrap { max-width: 720px; margin: 0 auto; padding: 48px 20px 64px; }
-    .tag {
-      display: inline-block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
-      color: var(--accent); font-weight: 600; margin-bottom: 12px;
-    }
-    h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; }
-    h1 .sub { color: var(--muted); font-weight: 400; }
-    .lede { font-size: 18px; color: var(--muted); margin: 0 0 28px; }
-    .cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 40px; }
-    a.btn {
-      display: inline-block; padding: 11px 18px; border-radius: 8px; text-decoration: none;
-      font-weight: 600; font-size: 15px;
-    }
-    a.btn--primary { background: var(--accent); color: #fff; }
-    a.btn--ghost { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
-    h2 { font-size: 20px; margin: 36px 0 12px; }
-    ul { margin: 0 0 8px; padding-left: 22px; }
-    li { margin: 6px 0; }
-    .card {
-      background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-      padding: 20px 22px; margin: 16px 0;
-    }
-    .links a { color: var(--accent); }
-    footer {
-      margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--line);
-      color: var(--muted); font-size: 14px;
-    }
-    footer a { color: var(--accent); }
-    code { background: #eef2ff; padding: 2px 6px; border-radius: 4px; font-size: 90%; }
+    .oriz-static .oriz-page { max-width: 52rem; padding-block: clamp(2rem, 6vw, 4rem); }
+    h1 { margin-block: 1rem; }
+    h2 { margin-block: 2rem .75rem; }
+    a { color: var(--primary); }
+    .badge, .tag, .kicker { color: var(--muted-foreground); font-size: .875rem; letter-spacing: .06em; text-transform: uppercase; }
+    .lede, .lead, .tagline, .tech, .muted, .note, .sub { color: var(--muted-foreground); }
+    .grad, .mono, .dot, h1 .a { color: var(--primary); }
+    .cta, .cta-row, .links { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: 1.5rem 2rem; }
+    .btn, .cta > a, .links > a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .6rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--card); color: var(--card-foreground); font-size: 1rem; font-weight: 600; }
+    .btn:hover, .cta > a:hover, .links > a:hover { background: var(--muted); }
+    .btn.primary, .btn.btn--primary, .cta > .primary, .links > .primary, :is(.btn.primary, .btn.btn--primary, .cta > .primary, .links > .primary):hover { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+    .oriz-card, section { margin-block: 1.5rem; }
+    .oriz-grid .oriz-card { margin: 0; }
+    .oriz-card > b { display: block; }
+    .oriz-card > span { color: var(--muted-foreground); }
+    code { background: var(--muted); border-radius: var(--radius-sm); padding: .1rem .35rem; font-size: .9em; }
+    li { margin-block: .35rem; }
+    footer { margin-top: 2.5rem; font-size: 1rem; }
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <a class="oriz-skip" href="#main">Skip to content</a>
+  <main id="main" tabindex="-1" class="oriz-page oriz-reading">
     <span class="tag">About this project</span>
     <h1>oriz-resume <span class="sub">— the source & story behind resume.oriz.in</span></h1>
     <p class="lede">A free resume builder with local editing: ATS-clean templates, print→PDF, JSON import/export, and optional external AI tailoring. This is the info page — the live tool is over there.</p>
@@ -64,7 +51,7 @@
     <p>Resume builder — ATS-clean templates, print→PDF, JSON import/export, optional AI tailor. Fill a form, watch it typeset live on a true A4 preview, then save straight to PDF from your browser's print dialog.</p>
 
     <h2>Key features</h2>
-    <div class="card">
+    <div class="oriz-card">
       <ul>
         <li><strong>4 ATS-clean templates</strong> — Ledger, Compact, Modern, Classic — plus 6 accent colors.</li>
         <li><strong>Live typesetting</strong> — every keystroke re-typesets the printable page.</li>
@@ -77,7 +64,7 @@
     </div>
 
     <h2>How it's built</h2>
-    <div class="card">
+    <div class="oriz-card">
       <ul>
         <li>Client-only <strong>Astro</strong> (static) + React 19 islands + Tailwind v4.</li>
         <li><strong>g4f AI</strong> via <code>@chirag127/oz-ai</code> — multi-provider failover, no API key, lazy-loaded.</li>
@@ -96,6 +83,6 @@
     <footer>
       Part of the <a href="https://oriz.in">oriz.in</a> tools. MIT-licensed. This page is an info page about the project, not the tool itself — <a href="https://resume.oriz.in">open the live app</a>.
     </footer>
-  </div>
+  </main>
 </body>
 </html>
