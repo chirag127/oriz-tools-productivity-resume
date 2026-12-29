@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://resume.oriz.in/sitemap-index.xml
+Sitemap: https://oriz.in/apps/resume/sitemap-index.xml

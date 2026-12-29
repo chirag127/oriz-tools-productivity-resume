@@ -1,7 +1,9 @@
-// Thin wrappers over the shared @chirag127/oz-ai package. Imported dynamically
+// Thin wrappers over the shared @chirag127/oriz-ai package. Imported dynamically
 // by the island ONLY when the user triggers an AI action — keeps it off the
 // initial bundle. All calls degrade gracefully; caller handles thrown errors.
-import { complete } from '@chirag127/oz-ai'
+import { createAiClient } from '@chirag127/oriz-ai'
+
+const ai = createAiClient()
 
 const SYS =
   'You are a concise resume editor. Return ONLY the requested text, no preamble, ' +
@@ -9,7 +11,14 @@ const SYS =
   'keep ATS-friendly plain wording. One line per bullet.'
 
 async function ask(prompt: string, signal?: AbortSignal): Promise<string> {
-  const text = await complete(prompt, { system: SYS, signal })
+  const text = await ai.chat({
+    messages: [
+      { role: 'system', content: SYS },
+      { role: 'user', content: prompt },
+    ],
+    signal,
+    privacy: 'no-log',
+  }).text
   return clean(text)
 }
 

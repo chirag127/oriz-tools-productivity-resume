@@ -2,24 +2,24 @@
 
 > Free ATS-clean resume builder with local editing, preview, JSON export, PDF printing and keyword matching. No signup. Autosave uses localStorage when available. Optional AI sends the selected bullet and, for Tailor, the job description to external AI services.
 
-Live app: https://resume.oriz.in
+Live app: https://oriz.in/apps/resume/
 
 ## Pages
 
-- [Resume builder](https://resume.oriz.in/): the single-page app — form on the left, live A4 preview on the right, print→PDF, template + accent picker, JSON import/export, job-match check, optional AI.
+- [Resume builder](https://oriz.in/apps/resume/): the single-page app — form on the left, live A4 preview on the right, print→PDF, template + accent picker, JSON import/export, job-match check, optional AI.
 
 ## Features
 
-- [4 ATS-clean templates](https://resume.oriz.in/): Ledger (editorial serif, single column), Compact (dense one-page), Modern (sans, sidebar accents), Classic (Times-like, centred header) — plus 6 accent colors.
-- [Live typesetting](https://resume.oriz.in/): every keystroke re-typesets the printable A4 sheet; what you see is exactly what prints.
-- [Print → PDF](https://resume.oriz.in/): browser print with a scoped print stylesheet for pixel-clean output.
-- [Autosave](https://resume.oriz.in/): debounced save to localStorage; reload and your draft is there.
-- [Import / export JSON](https://resume.oriz.in/): move a resume between machines; portable, human-readable.
-- [Job-match check](https://resume.oriz.in/): paste a job description for an instant, offline keyword-gap score.
-- [Optional AI](https://resume.oriz.in/): rewrite a bullet stronger or tailor it to a pasted job description, via g4f multi-provider failover — no key, and the core builder works unchanged if AI is down.
+- [4 ATS-clean templates](https://oriz.in/apps/resume/): Ledger (editorial serif, single column), Compact (dense one-page), Modern (sans, sidebar accents), Classic (Times-like, centred header) — plus 6 accent colors.
+- [Live typesetting](https://oriz.in/apps/resume/): every keystroke re-typesets the printable A4 sheet; what you see is exactly what prints.
+- [Print → PDF](https://oriz.in/apps/resume/): browser print with a scoped print stylesheet for pixel-clean output.
+- [Autosave](https://oriz.in/apps/resume/): debounced save to localStorage; reload and your draft is there.
+- [Import / export JSON](https://oriz.in/apps/resume/): move a resume between machines; portable, human-readable.
+- [Job-match check](https://oriz.in/apps/resume/): paste a job description for an instant, offline keyword-gap score.
+- [Optional AI](https://oriz.in/apps/resume/): rewrite a bullet stronger or tailor it to a pasted job description, via g4f multi-provider failover — no key, and the core builder works unchanged if AI is down.
 
 ## More
 
-- [Full text for LLMs](https://resume.oriz.in/llms-full.txt): complete site copy as clean markdown.
+- [Full text for LLMs](https://oriz.in/apps/resume/llms-full.txt): complete site copy as clean markdown.
 - [Source code](https://github.com/chirag127/oriz-resume): MIT-licensed, Astro + React 19 + Tailwind v4.
 - [About / info page](https://chirag127.github.io/oriz-resume/): what this project is.

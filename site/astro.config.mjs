@@ -6,31 +6,32 @@ import tailwindcss from '@tailwindcss/vite'
 import { AstroPWAIntegration as AstroPwa } from '@vite-pwa/astro'
 
 export default defineConfig({
-  site: 'https://resume.oriz.in',
-  // Set SITE_BASE to serve under a sub-path, for example /tools/productivity/resume/.
-  base: process.env.SITE_BASE || undefined,
+  site: 'https://oriz.in',
+  base: '/apps/resume/',
   output: 'static',
   vite: { plugins: [tailwindcss()] },
   integrations: [
     react(),
     sitemap(),
     AstroPwa({
+      base: '/apps/resume/',
+      scope: '/apps/resume/',
       registerType: 'autoUpdate',
       injectRegister: 'auto',
       manifest: {
-        id: '/',
+        id: '/apps/resume/',
         name: 'oriz Resume',
         short_name: 'Resume',
         description: 'ATS-clean resume builder — local editing, preview, PDF printing and autosave. Optional AI uses external services.',
-        start_url: '/',
-        scope: '/',
+        start_url: '/apps/resume/',
+        scope: '/apps/resume/',
         display: 'standalone',
         orientation: 'any',
         lang: 'en',
         dir: 'ltr',
         categories: ['productivity'],
-        theme_color: '#14213d',
-        background_color: '#f7f4ee',
+        theme_color: '#f7f5f0',
+        background_color: '#f7f5f0',
         icons: [
           { src: 'icons/icon-192.png', type: 'image/png', sizes: '192x192', purpose: 'any' },
           { src: 'icons/icon-256.png', type: 'image/png', sizes: '256x256', purpose: 'any' },
@@ -57,7 +58,9 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest,woff,woff2}'],
-        navigateFallbackDenylist: [/^\/\.well-known\//],
+        navigateFallback: '/apps/resume/',
+        navigateFallbackAllowlist: [/^\/apps\/resume\//],
+        navigateFallbackDenylist: [/^\/apps\/resume\/\.well-known\//],
         runtimeCaching: [
           {
             // g4f / pollinations / AI providers — needs network, cache last good response.

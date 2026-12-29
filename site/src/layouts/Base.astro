@@ -10,9 +10,8 @@ interface Props {
   title?: string
   description?: string
 }
-const SITE = 'https://resume.oriz.in'
-// BASE_URL is '/' at the root and '/tools/productivity/resume/' when SITE_BASE is set.
 const B = import.meta.env.BASE_URL
+const SITE = new URL(B, Astro.site).href
 const {
   title = 'oriz Resume — free ATS resume builder, no signup',
   description = 'Free ATS-friendly resume builder — local editing, preview, JSON export and PDF printing without signup. Optional AI sends selected text to external services.',

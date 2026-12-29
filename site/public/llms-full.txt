@@ -1,8 +1,8 @@
-# oriz-resume — resume.oriz.in
+# oriz-resume — oriz.in/apps/resume/
 
 Free ATS resume builder, set in type. Local editing and export turn a form into a printable resume without an account. Autosave uses localStorage when available. Optional AI sends selected text to external AI services.
 
-Live app: https://resume.oriz.in
+Live app: https://oriz.in/apps/resume/
 Source: https://github.com/chirag127/oriz-resume
 License: MIT
 
@@ -52,7 +52,7 @@ The builder captures: basics (name, title, email, phone, location, website, Link
 
 ## How to use
 
-1. Open https://resume.oriz.in.
+1. Open https://oriz.in/apps/resume/.
 2. Fill the form sections: basics, experience, education, projects, skills.
 3. Pick a template and accent color; watch the live A4 preview update.
 4. (Optional) Paste a job description to run the offline keyword-gap check, or trigger AI to rewrite/tailor a bullet.

@@ -6,12 +6,12 @@
 [![GitHub stars](https://img.shields.io/github/stars/chirag127/oriz-resume?style=social)](https://github.com/chirag127/oriz-resume/stargazers)
 [![last commit](https://img.shields.io/github/last-commit/chirag127/oriz-resume)](https://github.com/chirag127/oriz-resume/commits/main)
 [![Astro](https://img.shields.io/badge/built%20with-Astro-ff5d01?logo=astro&logoColor=white)](https://astro.build)
-[![PWA](https://img.shields.io/badge/PWA-installable-5a0fc8)](https://resume.oriz.in)
+[![PWA](https://img.shields.io/badge/PWA-installable-5a0fc8)](https://oriz.in/apps/resume/)
 
-- **Live app:** https://resume.oriz.in _(canonical — Cloudflare Pages)_
+- **Live app:** https://oriz.in/apps/resume/ _(canonical — Cloudflare Pages)_
 - **About / info:** https://chirag127.github.io/oriz-resume/ _(GitHub Pages landing)_
 - **Repo:** https://github.com/chirag127/oriz-resume
-- **llms.txt:** https://resume.oriz.in/llms.txt
+- **llms.txt:** https://oriz.in/apps/resume/llms.txt
 
 ATS-clean resume builder with local editing, preview and export. Fill a form, watch it typeset live, print straight to PDF. Four templates, JSON import/export, localStorage autosave, optional external AI bullet-polishing.
 
