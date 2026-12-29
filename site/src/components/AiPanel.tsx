@@ -1,9 +1,9 @@
-import { Badge } from '@chirag127/oriz-shell/ui/badge'
-import { Card, CardContent, CardHeader, CardTitle } from '@chirag127/oriz-shell/ui/card'
-import { Label } from '@chirag127/oriz-shell/ui/label'
-import { Progress } from '@chirag127/oriz-shell/ui/progress'
+import { Badge } from '@chirag127/oriz-ui/badge'
+import { Card, CardContent, CardHeader, CardTitle } from '@chirag127/oriz-ui/card'
+import { Label } from '@chirag127/oriz-ui/label'
+import { Progress } from '@chirag127/oriz-ui/progress'
 import { keywordGap, type ResumeData } from '../lib/resume'
-import { Textarea } from './ui/textarea'
+import { Textarea } from '@chirag127/oriz-ui/textarea'
 
 export default function AiPanel({ data, jd, onJdChange, storageError }: {
   data: ResumeData

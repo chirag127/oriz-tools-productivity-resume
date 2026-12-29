@@ -1,8 +1,8 @@
-import { Badge } from '@chirag127/oriz-shell/ui/badge'
-import { Button } from '@chirag127/oriz-shell/ui/button'
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@chirag127/oriz-shell/ui/card'
-import { Input } from '@chirag127/oriz-shell/ui/input'
-import { Label } from '@chirag127/oriz-shell/ui/label'
+import { Badge } from '@chirag127/oriz-ui/badge'
+import { Button } from '@chirag127/oriz-ui/button'
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@chirag127/oriz-ui/card'
+import { Input } from '@chirag127/oriz-ui/input'
+import { Label } from '@chirag127/oriz-ui/label'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import {
   emptyResume,
@@ -15,7 +15,7 @@ import {
 import { load, save, clear, serialize, parseResume, fileName } from '../lib/storage'
 import ResumePreview from './ResumePreview'
 import AiPanel from './AiPanel'
-import { Textarea } from './ui/textarea'
+import { Textarea } from '@chirag127/oriz-ui/textarea'
 
 const ACCENTS = ['#b3541e', '#14213d', '#1b5e20', '#6a1b9a', '#0d47a1', '#37474f']
 
@@ -294,6 +294,7 @@ export default function Builder() {
             <Label htmlFor="summary">Summary</Label>
             <Textarea
               id="summary"
+              className="min-h-16"
               value={data.basics.summary}
               onChange={(e) => setBasic('summary', e.target.value)}
               rows={4}

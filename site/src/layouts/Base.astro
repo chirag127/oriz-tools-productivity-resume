@@ -1,10 +1,10 @@
 ---
 import '../styles/global.css'
 import '../styles/builder.css'
-import BaseLayout from '@chirag127/oriz-shell/BaseLayout.astro'
-import Footer from '@chirag127/oriz-shell/Footer.astro'
-import Header from '@chirag127/oriz-shell/Header.astro'
-import Sidebar from '@chirag127/oriz-shell/Sidebar.astro'
+import BaseLayout from '@chirag127/oriz-astro/BaseLayout.astro'
+import Footer from '@chirag127/oriz-astro/Footer.astro'
+import Header from '@chirag127/oriz-astro/Header.astro'
+import Sidebar from '@chirag127/oriz-astro/Sidebar.astro'
 
 interface Props {
   title?: string
@@ -64,9 +64,9 @@ const side = [
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
   </Fragment>
-  <Header slot="header" name="Oriz Resume" homeHref={B} section="Resume" nav={nav} />
+  <Header slot="header" name="Oriz Resume" homeHref={B} nav={nav} sidebar={{ items: side, label: 'Resume sections' }} />
   <Sidebar slot="sidebar" items={side} label="Resume sections" />
   <slot />
-  <Footer slot="footer" name="Oriz Resume" blurb="Free ATS resume builder. Local editing and export, no signup." sectionTitle="Resume" links={nav} credit="Optional AI sends selected text to external services." />
+  <Footer slot="footer" name="Oriz Resume" blurb="Free ATS resume builder. Local editing and export, no signup." sectionTitle="Resume" links={nav} home={{ label: 'Oriz home', href: 'https://oriz.in/' }} legal={[{ label: 'Privacy policy', href: '/legal/privacy/' }, { label: 'Terms of use', href: '/legal/terms/' }, { label: 'Cookies', href: '/legal/cookies/' }]} license="MIT" sourceHref="https://github.com/chirag127" copyright={`© ${new Date().getFullYear()} Oriz by Chirag Singhal. Open source under `} credit="Optional AI sends selected text to external services." />
   <script is:inline slot="body-end" src={`${B}registerSW.js`}></script>
 </BaseLayout>
