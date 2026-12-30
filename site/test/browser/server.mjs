@@ -23,7 +23,7 @@ await build({
     name: 'no-ai-transport',
     setup(b) {
       b.onResolve({ filter: /^\.\.\/lib\/ai$/ }, () => ({ path: 'blocked-ai', namespace: 'fixture' }))
-      b.onLoad({ filter: /.*/, namespace: 'fixture' }, () => ({ contents: 'export function rewriteBullet() { throw new Error("AI disabled in synthetic fixture") } export const tailorBullet = rewriteBullet;', loader: 'js' }))
+      b.onLoad({ filter: /.*/, namespace: 'fixture' }, () => ({ contents: 'export function rewriteBullet() { return new Promise(resolve => { window.__resumeAiResolve = resolve }) } export const tailorBullet = rewriteBullet;', loader: 'js' }))
     },
   }],
 })

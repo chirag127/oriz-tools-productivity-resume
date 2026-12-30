@@ -31,12 +31,23 @@ export default function Builder() {
   const [jdError, setJdError] = useState('')
   const [ai, setAi] = useState<AiState>({ key: '', busy: false, error: '' })
   const fileInput = useRef<HTMLInputElement>(null)
+  const pendingBullet = useRef<{ id: string; index: number; valid: boolean; active: boolean } | null>(null)
+
+  const invalidateBullet = (id?: string, index?: number) => {
+    const pending = pendingBullet.current
+    if (pending && (id === undefined || (pending.id === id && (index === undefined || index <= pending.index)))) {
+      pending.valid = false
+    }
+  }
 
   // A failed read must not be followed by an autosave over the unread draft.
   useEffect(() => {
     try {
       const stored = load()
-      if (stored) setData(stored)
+      if (stored) {
+        invalidateBullet()
+        setData(stored)
+      }
     } catch {
       setStorageBlocked(true)
       setStorageError('Could not read your saved draft. Autosave is paused to protect it. You can keep editing and use Export JSON before reloading or closing this tab.')
@@ -100,11 +111,13 @@ export default function Builder() {
       })
       return d
     })
-  const rmExp = (id: string) =>
+  const rmExp = (id: string) => {
+    invalidateBullet(id)
     patch((d) => {
       d.experience = d.experience.filter((e) => e.id !== id)
       return d
     })
+  }
   const moveExp = (id: string, dir: -1 | 1) =>
     patch((d) => {
       const i = d.experience.findIndex((e) => e.id === id)
@@ -119,23 +132,28 @@ export default function Builder() {
       if (e) (e as unknown as Record<string, unknown>)[k] = v
       return d
     })
-  const setBullet = (id: string, i: number, v: string) =>
+  const setBullet = (id: string, i: number, v: string) => {
+    const pending = pendingBullet.current
+    if (pending?.id === id && pending.index === i) pending.valid = false
     patch((d) => {
       const e = d.experience.find((x) => x.id === id)
       if (e) e.bullets[i] = v
       return d
     })
+  }
   const addBullet = (id: string) =>
     patch((d) => {
       d.experience.find((x) => x.id === id)?.bullets.push('')
       return d
     })
-  const rmBullet = (id: string, i: number) =>
+  const rmBullet = (id: string, i: number) => {
+    invalidateBullet(id, i)
     patch((d) => {
       const e = d.experience.find((x) => x.id === id)
       if (e) e.bullets.splice(i, 1)
       return d
     })
+  }
 
   // ---- education ----
   const addEdu = () =>
@@ -195,7 +213,9 @@ export default function Builder() {
     const { readAsText } = await import('@chirag127/oz-file')
     try {
       const text = await readAsText(file)
-      setData(parseResume(text))
+      const imported = parseResume(text)
+      invalidateBullet()
+      setData(imported)
     } catch {
       alert('Could not read that file — expected a resume JSON export.')
     }
@@ -211,7 +231,10 @@ export default function Builder() {
     printToPdf(node ?? undefined)
   }
   const loadSample = () => {
-    if (confirm('Replace current content with a sample resume?')) setData(sampleResume())
+    if (confirm('Replace current content with a sample resume?')) {
+      invalidateBullet()
+      setData(sampleResume())
+    }
   }
   const reset = () => {
     if (confirm('Clear everything? This wipes your saved draft.')) {
@@ -220,6 +243,7 @@ export default function Builder() {
         setStorageBlocked(false)
         setStorageError('')
         setSaved(false)
+        invalidateBullet()
         setData(emptyResume())
       } catch {
         setSaved(false)
@@ -231,20 +255,38 @@ export default function Builder() {
   // ---- AI: rewrite / tailor a bullet (lazy import) ----
   const runBulletAi = async (
     key: string,
+    id: string,
+    index: number,
     current: string,
     kind: 'rewrite' | 'tailor',
-    apply: (out: string) => void,
   ) => {
-    if (!current.trim() || (kind === 'tailor' && !jd.trim())) return
+    if (!current.trim() || (kind === 'tailor' && !jd.trim()) || pendingBullet.current?.active) return
+    // A previous result may still be queued in React; invalidate it before replacing its token.
+    invalidateBullet()
+    const pending = { id, index, valid: true, active: true }
+    pendingBullet.current = pending
     setAi({ key, busy: true, error: '' })
     try {
       const mod = await import('../lib/ai')
       const out =
         kind === 'tailor' ? await mod.tailorBullet(current, jd) : await mod.rewriteBullet(current)
-      if (out) apply(out)
+      if (out && pending.valid) {
+        setData((d) => {
+          const target = d.experience.find((e) => e.id === id)
+          if (!pending.valid || !target || target.bullets[index] !== current) return d
+          const next = structuredClone(d)
+          next.experience.find((e) => e.id === id)!.bullets[index] = out
+          return next
+        })
+      }
       setAi({ key: '', busy: false, error: '' })
     } catch {
-      setAi({ key, busy: false, error: 'AI unavailable right now — your text is unchanged.' })
+      setAi(pending.valid
+        ? { key, busy: false, error: 'AI unavailable right now — your text is unchanged.' }
+        : { key: '', busy: false, error: '' })
+    } finally {
+      // Keep the token reachable until the next request so edits can invalidate a queued update.
+      pending.active = false
     }
   }
 
@@ -365,7 +407,7 @@ export default function Builder() {
                             variant="outline"
                             size="xs"
                             disabled={ai.busy || !b.trim()}
-                            onClick={() => runBulletAi(key + ':rw', b, 'rewrite', (out) => setBullet(e.id, i, out))}
+                            onClick={() => runBulletAi(key + ':rw', e.id, i, b, 'rewrite')}
                             title="Rewrite stronger with AI"
                           >
                             {ai.busy && ai.key === key + ':rw' ? <span className="spinner" /> : 'AI ✎'}
@@ -374,7 +416,7 @@ export default function Builder() {
                             variant="outline"
                             size="xs"
                             disabled={ai.busy || !b.trim() || !hasJd}
-                            onClick={() => runBulletAi(key + ':t', b, 'tailor', (out) => setBullet(e.id, i, out))}
+                            onClick={() => runBulletAi(key + ':t', e.id, i, b, 'tailor')}
                             title={hasJd ? 'Tailor to the pasted job description' : 'Paste a job description below first'}
                           >
                             {ai.busy && ai.key === key + ':t' ? <span className="spinner" /> : 'Tailor'}

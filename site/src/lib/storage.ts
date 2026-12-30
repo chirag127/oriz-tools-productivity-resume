@@ -12,6 +12,15 @@ export function coerceResume(input: unknown): ResumeData {
   const o = input as Record<string, unknown>
   const b = (o.basics ?? {}) as Record<string, unknown>
   const pick = (v: unknown, d = '') => (isStr(v) ? v : d)
+  const experienceIds = new Set<string>()
+  const experienceId = (value: unknown) => {
+    const baseId = pick(value) || Math.random().toString(36).slice(2, 10)
+    let id = baseId
+    let suffix = 1
+    while (experienceIds.has(id)) id = `${baseId}-${suffix++}`
+    experienceIds.add(id)
+    return id
+  }
 
   const template: TemplateId = TEMPLATES.some((t) => t.id === o.template)
     ? (o.template as TemplateId)
@@ -33,7 +42,7 @@ export function coerceResume(input: unknown): ResumeData {
       ? o.experience.map((e) => {
           const x = (e ?? {}) as Record<string, unknown>
           return {
-            id: pick(x.id) || Math.random().toString(36).slice(2, 10),
+            id: experienceId(x.id),
             company: pick(x.company),
             role: pick(x.role),
             location: pick(x.location),

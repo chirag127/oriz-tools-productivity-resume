@@ -57,22 +57,12 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest,woff,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest,woff,woff2}', 'THIRD_PARTY_NOTICES.txt'],
         navigateFallback: '/apps/resume/',
         navigateFallbackAllowlist: [/^\/apps\/resume\//],
-        navigateFallbackDenylist: [/^\/apps\/resume\/\.well-known\//],
-        runtimeCaching: [
-          {
-            // g4f / pollinations / AI providers — needs network, cache last good response.
-            urlPattern: ({ url }) => url.origin !== self.location.origin,
-            handler: 'NetworkFirst',
-            options: {
-              cacheName: 'oriz-resume-ai',
-              networkTimeoutSeconds: 10,
-              expiration: { maxEntries: 32, maxAgeSeconds: 60 * 60 * 24 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
+        navigateFallbackDenylist: [
+          /^\/apps\/resume\/(?:api|\.well-known|legal|_astro|assets|icons|screenshots)(?:[/?]|$)/,
+          /\/[^/?]+\.[^/?]+(?:\?|$)/,
         ],
       },
     }),

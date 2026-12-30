@@ -26,6 +26,15 @@ describe('coerceResume', () => {
     const r = coerceResume({ skills: [{ category: 'Lang' }] })
     expect(r.skills[0].id).toBeTruthy()
   })
+  it('keeps imported experiences independently addressable when IDs collide', () => {
+    const r = coerceResume({ experience: [
+      { id: 'role', role: 'First' },
+      { id: 'role', role: 'Second' },
+      { id: 'role-1', role: 'Third' },
+    ] })
+    expect(new Set(r.experience.map((item) => item.id)).size).toBe(3)
+    expect(r.experience.map((item) => item.role)).toEqual(['First', 'Second', 'Third'])
+  })
 })
 
 describe('serialize / parseResume round-trip', () => {

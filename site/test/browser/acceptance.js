@@ -59,7 +59,135 @@ async page => {
   assert(await jd.inputValue() === 'Software engineer builds reliable software', 'Visible JD was not restored');
   assert(await tailor.isEnabled(), 'Restored JD did not enable Tailor');
   assert((await page.locator('.form-pane').innerText()).includes('Optional AI actions send the selected bullet'), 'Missing external AI disclosure');
+
+  // The fixture holds each AI response until explicitly released, without making network requests.
+  let draftNumber = 0;
+  const importAiDraft = async () => {
+    const draftName = `AI draft ${++draftNumber}`;
+    const draft = { basics: { name: draftName }, experience: [
+      { id: 'role-a', role: 'Role A', bullets: ['Same source', 'Same source', 'Later bullet'] },
+      { id: 'role-b', role: 'Role B', bullets: ['Second role'] },
+    ] };
+    await page.locator('input[type=file]').setInputFiles({ name: 'ai-draft.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(draft)) });
+    await page.waitForFunction(expected => Array.from(document.querySelectorAll('input')).some(input => input.value === expected), draftName);
+  };
+  const bullets = () => page.locator('.bullet-row textarea');
+  const values = () => bullets().evaluateAll(nodes => nodes.map(node => node.value));
+  const startAi = async (index, kind = 'rewrite') => {
+    const button = kind === 'tailor'
+      ? page.locator('.bullet-row').nth(index).getByRole('button', { name: 'Tailor', exact: true })
+      : page.locator('.bullet-row').nth(index).getByTitle('Rewrite stronger with AI');
+    await button.click();
+    await page.waitForFunction(() => typeof window.__resumeAiResolve === 'function');
+  };
+  const finishAi = async () => {
+    await page.evaluate(() => {
+      const resolve = window.__resumeAiResolve;
+      delete window.__resumeAiResolve;
+      resolve('AI improved');
+    });
+    // All rewrite buttons are disabled until the pending request settles.
+    await page.waitForFunction(() => document.querySelector('[title="Rewrite stronger with AI"]:not(:disabled)'));
+  };
+  const expectBullets = async (expected, message) => {
+    assert(JSON.stringify(await values()) === JSON.stringify(expected), message);
+  };
+
+  await importAiDraft();
+  await startAi(0);
+  await finishAi();
+  await expectBullets(['AI improved', 'Same source', 'Later bullet', 'Second role'], 'Unchanged target did not receive rewrite');
+
+  await importAiDraft();
+  await startAi(0, 'tailor');
+  await finishAi();
+  await expectBullets(['AI improved', 'Same source', 'Later bullet', 'Second role'], 'Unchanged target did not receive tailored result');
+
+  await importAiDraft();
+  await startAi(0);
+  await bullets().nth(0).fill('Newer edit');
+  await finishAi();
+  await expectBullets(['Newer edit', 'Same source', 'Later bullet', 'Second role'], 'AI overwrote newer bullet text');
+
+  await importAiDraft();
+  await startAi(0);
+  await bullets().nth(1).fill('Different edit');
+  await finishAi();
+  await expectBullets(['AI improved', 'Different edit', 'Later bullet', 'Second role'], 'Editing another bullet discarded a valid result');
+
+  await importAiDraft();
+  await startAi(0);
+  await bullets().nth(0).fill('Newer edit');
+  await bullets().nth(0).fill('Same source');
+  await finishAi();
+  await expectBullets(['Same source', 'Same source', 'Later bullet', 'Second role'], 'AI overwrote an edit restored to its original text');
+
+  await importAiDraft();
+  await startAi(0);
+  await page.getByRole('button', { name: 'Remove bullet', exact: true }).nth(0).click();
+  await finishAi();
+  await expectBullets(['Same source', 'Later bullet', 'Second role'], 'AI overwrote a duplicate after its target was removed');
+
+  await importAiDraft();
+  await startAi(1);
+  await page.getByRole('button', { name: 'Remove bullet', exact: true }).nth(0).click();
+  await finishAi();
+  await expectBullets(['Same source', 'Later bullet', 'Second role'], 'AI overwrote a bullet after an earlier deletion shifted indices');
+
+  await importAiDraft();
+  await startAi(0);
+  await page.getByRole('button', { name: 'Remove', exact: true }).first().click();
+  await finishAi();
+  await expectBullets(['Second role'], 'AI changed another role after its target role was removed');
+
+  await importAiDraft();
+  await startAi(0);
+  await page.getByRole('button', { name: 'Move down', exact: true }).first().click();
+  await finishAi();
+  await expectBullets(['Second role', 'AI improved', 'Same source', 'Later bullet'], 'Reordering roles sent AI output to the wrong target');
+
+  await importAiDraft();
+  await startAi(0);
+  await page.getByRole('button', { name: 'Remove bullet', exact: true }).nth(2).click();
+  await finishAi();
+  await expectBullets(['AI improved', 'Same source', 'Second role'], 'Removing a later bullet discarded a valid result');
+
+  // Imported roles can share IDs and text; each visible role must remain independently editable.
+  const duplicateRoles = { basics: { name: 'Duplicate roles' }, experience: [
+    { id: 'duplicate', role: 'First role', bullets: ['Same source'] },
+    { id: 'duplicate', role: 'Second role', bullets: ['Same source'] },
+  ] };
+  await page.locator('input[type=file]').setInputFiles({ name: 'duplicates.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(duplicateRoles)) });
+  await page.waitForFunction(() => Array.from(document.querySelectorAll('input')).some(input => input.value === 'Duplicate roles'));
+  await startAi(1);
+  await finishAi();
+  await expectBullets(['Same source', 'AI improved'], 'AI targeted the wrong imported role with a duplicate ID');
+
+  await importAiDraft();
+  await startAi(0);
+  await importAiDraft(); // Same IDs and source text, but a different draft.
+  await finishAi();
+  await expectBullets(['Same source', 'Same source', 'Later bullet', 'Second role'], 'AI overwrote an imported draft with matching IDs and text');
+
+  await importAiDraft();
+  await startAi(0);
+  page.once('dialog', dialog => dialog.accept());
+  await page.getByRole('button', { name: 'Reset', exact: true }).click();
+  await importAiDraft();
+  await finishAi();
+  await expectBullets(['Same source', 'Same source', 'Later bullet', 'Second role'], 'AI overwrote a draft after reset');
+
+  await importAiDraft();
+  await startAi(0);
+  page.once('dialog', dialog => dialog.accept());
+  await page.getByRole('button', { name: 'Load sample', exact: true }).click();
+  const sampleBullets = await values();
+  await finishAi();
+  await expectBullets(sampleBullets, 'AI changed the replacement sample draft');
+
+  await name().fill('Synthetic Person');
   await exportDraft();
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('oriz-resume:v1')).basics.name === 'Synthetic Person');
   const stored = await page.evaluate(() => localStorage.getItem('oriz-resume:v1'));
   await page.goto(origin + '/?storage=write');
   await ready();
@@ -78,5 +206,5 @@ async page => {
     await exportDraft();
   }
   assert(errors.length === 0, 'Page errors: ' + errors.join('; '));
-  return { passed: ['invalid import preserves memory and persistence', 'optional fields accepted', 'JD immediate enable/disable and reload', 'quota warning and export', 'denied getter/read warning and export', 'external AI disclosure'], blockedExternalRequests: blocked.length, pageErrors: errors };
+  return { passed: ['invalid import preserves memory and persistence', 'optional fields accepted', 'JD immediate enable/disable and reload', 'delayed AI preserves edited, deleted, reordered and replaced drafts', 'quota warning and export', 'denied getter/read warning and export', 'external AI disclosure'], blockedExternalRequests: blocked.length, pageErrors: errors };
 }
